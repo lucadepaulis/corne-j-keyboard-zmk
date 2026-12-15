@@ -1,5 +1,5 @@
 #define ZMK_POINTING_DEFAULT_MOVE_VAL 1200  // 600
-#define ZMK_POINTING_DEFAULT_SCRL_VAL 25   // 10
+#define ZMK_POINTING_DEFAULT_SCRL_VAL 25    // 10
 
 #include <input/processors.dtsi>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
@@ -10,13 +10,30 @@
 #include <dt-bindings/zmk/pointing.h>
 #include <dt-bindings/zmk/rgb.h>
 
+/* Layer indices */
+#define BASE     0
+#define SYM      1
+#define NAV_NUM  2
+#define WM_FN    3
+#define SYS      4
+#define GAME     5
+#define GAME_NUM 6
+
+/* GB-intl (UK ISO) HID keycode aliases */
+#define UK_BSLH  NON_US_BACKSLASH       // Outputs: \
+#define UK_PIPE  LS(NON_US_BACKSLASH)   // Outputs: |
+#define UK_HASH  NON_US_HASH            // Outputs: #
+#define UK_TILD  LS(NON_US_HASH)        // Outputs: ~
+#define UK_AT    DQT                    // LS(SQT) -> Outputs: @
+#define UK_DQT   AT                     // LS(N2)  -> Outputs: "
+
 &mmv_input_listener { input-processors = <&zip_xy_scaler 2 1>; };
 
 &msc_input_listener { input-processors = <&zip_scroll_scaler 2 1>; };
 
 &msc {
     acceleration-exponent = <1>;      // 0
-    time-to-max-speed-ms = <100>;       // 300
+    time-to-max-speed-ms = <100>;     // 300
     delay-ms = <0>;                   // 0
 };
 
@@ -36,6 +53,28 @@
             #binding-cells = <0>;
             bindings = <&kp LEFT_SHIFT>, <&kp CAPS>;
         };
+
+        /* Balanced layer-tap with quick-tap-ms so double-tap-hold repeats Space/Bspc/Ret */
+        lt_bal: layer_tap_balanced {
+            compatible = "zmk,behavior-hold-tap";
+            display-name = "Balanced Layer Tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <175>;
+            quick-tap-ms = <175>;
+            bindings = <&mo>, <&kp>;
+        };
+
+        /* Balanced mod-tap for Ctrl/Esc and Super/Del */
+        mt_bal: mod_tap_balanced {
+            compatible = "zmk,behavior-hold-tap";
+            display-name = "Balanced Mod Tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <175>;
+            quick-tap-ms = <150>;
+            bindings = <&kp>, <&kp>;
+        };
     };
 
     rgb_encoder: rgb_encoder {
@@ -48,7 +87,6 @@
         compatible = "zmk,behavior-sensor-rotate";
         #sensor-binding-cells = <0>;
         bindings = <&msc SCRL_DOWN>, <&msc SCRL_UP>;
-
         tap-ms = <100>;
     };
 
@@ -61,67 +99,101 @@
         };
     };
 
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+
+        /* Hold Left Middle (SYM) + Right Middle (WM_FN) simultaneously -> SYS */
+        sys_tri_layer {
+            if-layers = <SYM WM_FN>;
+            then-layer = <SYS>;
+        };
+    };
+
     keymap {
         compatible = "zmk,keymap";
 
         default_layer {
-            display-name = "QWERTY";
+            display-name = "BASE";
             bindings = <
-&kp TAB           &kp Q                 &kp W  &kp E         &kp R        &kp T                                   &kp UP                &kp Y         &kp U  &kp I            &kp O      &kp P       &kp MINUS
-&mt LCTRL ESCAPE  &kp A                 &kp S  &kp D         &kp F        &kp G                         &kp LEFT  &kp ENTER  &kp RIGHT  &kp H         &kp J  &kp K            &kp L      &kp SEMI    &kp SQT
-&kp LEFT_SHIFT    &kp NON_US_BACKSLASH  &kp Z  &kp X         &kp C        &kp V            &kp SPACE              &kp DOWN              &kp B         &kp N  &kp M            &kp COMMA  &kp PERIOD  &kp SLASH
-                                               &kp LEFT_ALT  &lt 1 SPACE  &lt 2 BACKSPACE                                               &kp LEFT_GUI  &mo 2  &mt RALT DELETE
+&kp TAB           &kp Q        &kp W  &kp E         &kp R               &kp T                                  &kp UP                &kp Y      &kp U              &kp I      &kp O    &kp P     &kp MINUS
+&mt_bal LCTRL ESC &kp A        &kp S  &kp D         &kp F               &kp G                        &kp LEFT  &kp ENTER  &kp RIGHT  &kp H      &kp J              &kp K      &kp L    &kp SEMI  &kp SQT
+&kp LEFT_SHIFT    &kp UK_BSLH  &kp Z  &kp X         &kp C               &kp V           &kp C_MUTE             &kp DOWN              &kp B      &kp N              &kp M      &kp COMMA &kp DOT  &kp FSLH
+                                      &kp LEFT_ALT  &lt_bal SYM SPACE   &lt_bal NAV_NUM BSPC                                         &kp RSHFT  &lt_bal WM_FN RET  &mt_bal LGUI DEL
             >;
 
             sensor-bindings = <&inc_dec_kp C_VOLUME_UP C_VOL_DN>;
         };
 
-        lower_layer {
-            display-name = "NUMBER";
+        sym_layer {
+            display-name = "SYM";
             bindings = <
-&trans  &kp N1           &kp N2          &kp N3  &kp N4  &kp N5                                         &mmv MOVE_UP                     &kp N6           &kp N7           &kp N8           &kp N9           &kp N0    &kp BSPC
-&trans  &kp NUMBER_6     &kp N7          &kp N8  &kp N9  &kp N0                         &mmv MOVE_LEFT  &mkp LCLK       &mmv MOVE_RIGHT  &kp LEFT         &kp DOWN         &kp UP           &kp RIGHT        &kp HOME  &kp PG_UP
-&trans  &rgb_ug RGB_OFF  &rgb_ug RGB_ON  &trans  &trans  &rgb_ug RGB_EFF  &kp C_MUTE                    &mmv MOVE_DOWN                   &rgb_ug RGB_EFR  &rgb_ug RGB_SPI  &rgb_ug RGB_BRI  &rgb_ug RGB_BRD  &kp END   &kp PG_DN
-                                         &trans  &trans  &trans                                                                          &kp INS          &kp DEL          &trans
+&trans     &kp EXCL   &kp UK_AT  &kp UK_HASH  &kp PRCNT  &kp UK_TILD                          &mmv MOVE_UP                     &kp CARET  &kp RBRC  &kp RPAR   &kp RBKT  &kp UK_TILD  &kp GRAVE
+&kp LCTRL  &kp GRAVE  &kp SQT    &kp UK_DQT   &kp LT     &kp GT               &mmv MOVE_LEFT  &mkp LCLK       &mmv MOVE_RIGHT  &kp DLLR   &kp LBRC  &kp LPAR   &kp LBKT  &kp EQUAL    &kp UK_PIPE
+&kp LSHFT  &kp QMARK  &kp ASTRK  &kp FSLH     &kp COLON  &kp SEMI   &mkp MCLK                 &mmv MOVE_DOWN                   &kp UNDER  &kp PLUS  &kp MINUS  &kp AMPS  &kp RALT     &kp UK_BSLH
+                                 &kp LALT     &trans     &kp BSPC                                                              &kp RSHFT  &trans    &kp DEL
             >;
 
             sensor-bindings = <&scroll_encoder>;
         };
 
-        raise_layer {
-            display-name = "SYMBOL";
+        nav_num_layer {
+            display-name = "NAV_NUM";
             bindings = <
-&trans  &kp EXCL      &kp AT        &kp HASH   &kp DLLR   &kp PRCNT                            &mmv MOVE_UP                     &kp CARET  &kp AMPS   &kp ASTRK  &kp LPAR  &kp RPAR  &kp BSPC
-&trans  &bt BT_CLR    &mkp LCLK     &mkp MCLK  &mkp RCLK  &mkp MB4             &mmv MOVE_LEFT  &mkp LCLK       &mmv MOVE_RIGHT  &kp MINUS  &kp EQUAL  &kp LBKT   &kp RBKT  &kp BSLH  &kp GRAVE
-&trans  &out OUT_USB  &out OUT_BLE  &none      &none      &mkp MB5   &trans                    &mmv MOVE_DOWN                   &kp UNDER  &kp PLUS   &kp LBRC   &kp RBRC  &kp PIPE  &kp TILDE
-                                    &trans     &trans     &kp SPACE                                                             &kp RET    &trans     &trans
+&kp ESC    &kp N1     &kp N2     &kp N3     &kp N4     &kp N5                               &mmv MOVE_UP                     &kp N6    &kp N7       &kp N8       &kp N9     &kp N0    &kp EQUAL
+&kp LCTRL  &kp N6     &kp N7     &kp N8     &kp N9     &kp N0               &mmv MOVE_LEFT  &mkp LCLK       &mmv MOVE_RIGHT  &kp LEFT  &kp DOWN     &kp UP       &kp RIGHT  &kp HOME  &kp PG_UP
+&kp LSHFT  &kp LC(Z)  &kp LC(X)  &kp LC(C)  &kp LC(V)  &kp TAB   &kp C_MUTE                 &mmv MOVE_DOWN                   &kp INS   &kp C_VOL_DN &kp C_VOL_UP &kp C_PP   &kp END   &kp PG_DN
+                                 &kp LALT   &kp SPACE  &trans                                                                &kp RSHFT &kp RET      &kp LGUI
             >;
 
             sensor-bindings = <&scroll_encoder>;
         };
 
-        layer_4 {
-            display-name = "NUMBER";
+        wm_fn_layer {
+            display-name = "WM_FN";
             bindings = <
-&trans  &kp N1           &kp N2          &kp N3        &kp N4        &kp N5                                         &mmv MOVE_UP                     &kp N6           &kp N7           &kp N8           &kp N9           &kp N0    &kp BSPC
-&trans  &bt BT_CLR_ALL   &bt BT_SEL 0    &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3                   &mmv MOVE_LEFT  &mkp LCLK       &mmv MOVE_RIGHT  &kp LEFT         &kp DOWN         &kp UP           &kp RIGHT        &kp HOME  &kp PG_UP
-&trans  &rgb_ug RGB_OFF  &rgb_ug RGB_ON  &trans        &trans        &rgb_ug RGB_EFF  &kp C_MUTE                    &mmv MOVE_DOWN                   &rgb_ug RGB_EFR  &rgb_ug RGB_SPI  &rgb_ug RGB_BRI  &rgb_ug RGB_BRD  &kp END   &kp PG_DN
-                                         &trans        &trans        &trans                                                                          &kp INS          &kp DEL          &trans
+&kp F11    &kp LG(N1) &kp LG(N2) &kp LG(N3) &kp LG(N4) &kp LG(N5)                           &mmv MOVE_UP                     &kp LG(N6)    &kp LG(N7)    &kp LG(N8)    &kp LG(N9)    &kp LG(N0) &kp F12
+&kp LCTRL  &kp F1     &kp F2     &kp F3     &kp F4     &kp F5               &mmv MOVE_LEFT  &mkp RCLK       &mmv MOVE_RIGHT  &kp LG(H)     &kp LG(J)     &kp LG(K)     &kp LG(L)     &kp PSCRN  &trans
+&kp LSHFT  &kp F6     &kp F7     &kp F8     &kp F9     &kp F10   &kp C_MUTE                 &mmv MOVE_DOWN                   &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &out OUT_TOG  &tog GAME  &trans
+                                 &kp LALT   &trans     &kp LG(Q)                                                             &kp RSHFT     &trans        &kp LGUI
             >;
 
-            sensor-bindings = <&scroll_encoder>;
+            sensor-bindings = <&rgb_encoder>;
         };
 
-        layer_3 {
-            display-name = "Fn";
+        sys_layer {
+            display-name = "SYS";
             bindings = <
-&studio_unlock  &kp F1      &kp F2     &kp F3       &kp F4     &kp F5                                  &mmv MOVE_UP                     &kp F6       &kp F7     &kp F8       &kp F9      &kp F10          &kp F11
-&trans          &trans      &mkp LCLK  &mkp MCLK    &mkp RCLK  &mkp MB4                &mmv MOVE_LEFT  &mkp LCLK       &mmv MOVE_RIGHT  &bootloader  &mkp LCLK  &mkp MCLK    &mkp RCLK   &kp PRINTSCREEN  &kp F12
-&trans          &sys_reset  &trans     &bootloader  &trans     &mkp MB5  &kp C_MUTE                    &mmv MOVE_DOWN                   &trans       &trans     &bootloader  &sys_reset  &kp SCROLLLOCK   &kp PAUSE_BREAK
-                                       &trans       &trans     &trans                                                                   &trans       &trans     &trans
+&studio_unlock  &trans          &trans           &trans          &trans           &trans                           &trans          &trans           &trans           &trans           &trans       &trans       &trans
+&trans          &bt BT_CLR_ALL  &bt BT_SEL 0     &bt BT_SEL 1    &bt BT_SEL 2     &bt BT_SEL 3             &trans  &trans  &trans  &bootloader      &out OUT_USB     &out OUT_BLE     &bt BT_CLR   &kp SLCK     &kp PAUSE_BREAK
+&trans          &sys_reset      &rgb_ug RGB_OFF  &rgb_ug RGB_ON  &rgb_ug RGB_EFF  &rgb_ug RGB_EFR  &trans          &trans          &rgb_ug RGB_SPI  &rgb_ug RGB_BRI  &rgb_ug RGB_BRD  &bootloader  &sys_reset   &tog GAME
+                                                 &trans          &trans           &trans                                           &trans           &trans           &trans
             >;
 
-            sensor-bindings = <&scroll_encoder>;
+            sensor-bindings = <&rgb_encoder>;
+        };
+
+        game_layer {
+            display-name = "GAME";
+            bindings = <
+&kp TAB    &kp Q  &kp W  &kp E     &kp R      &kp T                                  &kp UP                &kp Y      &kp U    &kp I      &kp O    &kp P     &kp MINUS
+&kp LCTRL  &kp A  &kp S  &kp D     &kp F      &kp G                        &kp LEFT  &kp ENTER  &kp RIGHT  &kp H      &kp J    &kp K      &kp L    &kp SEMI  &kp SQT
+&kp LSHFT  &kp Z  &kp X  &kp C     &kp V      &kp B           &kp C_MUTE             &kp DOWN              &kp N      &kp M    &kp COMMA  &kp DOT  &kp FSLH  &tog GAME
+                         &kp LALT  &kp SPACE  &mo GAME_NUM                                                 &kp RSHFT  &kp RET  &kp DEL
+            >;
+
+            sensor-bindings = <&inc_dec_kp C_VOLUME_UP C_VOL_DN>;
+        };
+
+        game_num_layer {
+            display-name = "GAME_NUM";
+            bindings = <
+&kp ESC    &kp N1  &kp N2  &kp N3  &kp N4  &kp N5                          &trans          &trans  &trans  &trans  &trans  &trans  &trans
+&kp GRAVE  &kp N6  &kp N7  &kp N8  &kp N9  &kp N0                  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&kp M      &kp I   &kp F1  &kp F2  &kp F3  &tog GAME       &trans          &trans          &trans  &trans  &trans  &trans  &trans  &trans
+                           &kp LALT &kp SPACE &trans                                       &trans  &trans  &trans
+            >;
+
+            sensor-bindings = <&inc_dec_kp C_VOLUME_UP C_VOL_DN>;
         };
     };
 };
