@@ -51,53 +51,53 @@ layers:
   - {t: '$$mdi:backspace-reverse-outline$$', h: LGUI}
   SYM:
   - {t: '$$mdi:transfer$$', type: trans}
-  - '!'
+  - {t: '''', s: '"'}
   - '"'
   - '#'
   - '%'
-  - Sft+#
+  - +
   - {t: '$$mdi:menu-up$$', s: '$$mdi:mouse$$'}
-  - ^
+  - '?'
   - '}'
   - )
   - {t: ']', s: '}'}
-  - Sft+#
   - {t: '`', s: '~'}
+  - {t: '$$mdi:transfer$$', type: trans}
   - $$mdi:apple-keyboard-control$$
-  - {t: '`', s: '~'}
-  - {t: '''', s: '"'}
-  - '@'
-  - <
-  - '>'
+  - ^
+  - {t: '=', s: +}
+  - _
+  - $
+  - '*'
   - {t: '$$mdi:menu-left$$', s: '$$mdi:mouse$$'}
   - $$mdi:mouse-left-click-outline$$
   - {t: '$$mdi:menu-right$$', s: '$$mdi:mouse$$'}
-  - $
+  - {t: '-', s: _}
   - '{'
   - (
   - {t: '[', s: '{'}
-  - {t: '=', s: +}
-  - Sft+\
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
   - $$mdi:apple-keyboard-shift$$
-  - '?'
-  - '*'
-  - {t: /, s: '?'}
-  - ':'
-  - {t: ;, s: ':'}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - '|'
+  - Sft+#
+  - '@'
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
   - $$mdi:mouse-scroll-wheel$$
   - {t: '$$mdi:menu-down$$', s: '$$mdi:mouse$$'}
-  - _
-  - +
-  - {t: '-', s: _}
-  - '&'
-  - $$mdi:apple-keyboard-option$$
-  - \
+  - '!'
+  - <
+  - '>'
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
   - $$mdi:apple-keyboard-option$$
   - {type: held}
   - {t: '$$mdi:backspace$$', type: backspace}
   - $$mdi:apple-keyboard-shift$$
   - {t: '$$mdi:transfer$$', type: trans}
-  - $$mdi:backspace-reverse-outline$$
+  - $$mdi:keyboard-space$$
   NAV_NUM:
   - $$mdi:keyboard-esc$$
   - {t: '1', s: '!'}
