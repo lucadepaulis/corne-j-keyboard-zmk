@@ -99,19 +99,19 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - $$mdi:keyboard-space$$
   NAV_NUM:
-  - $$mdi:keyboard-esc$$
+  - ':'
   - +
   - {t: '6', s: ^}
   - {t: '5', s: '%'}
   - {t: '4', s: $}
   - {t: '=', s: +}
   - {t: '$$mdi:menu-up$$', s: '$$mdi:mouse$$'}
-  - {t: '6', s: ^}
-  - {t: '7', s: '&'}
-  - {t: '8', s: '*'}
-  - {t: '9', s: (}
-  - {t: '0', s: )}
-  - {t: '=', s: +}
+  - {t: '$$mdi:menu-left$$', s: '$$mdi:mouse$$'}
+  - {t: '$$mdi:menu-down$$', s: '$$mdi:mouse$$'}
+  - {t: '$$mdi:menu-up$$', s: '$$mdi:mouse$$'}
+  - {t: '$$mdi:menu-right$$', s: '$$mdi:mouse$$'}
+  - $$mdi:pan-down$$
+  - $$mdi:pan-up$$
   - $$mdi:apple-keyboard-control$$
   - {t: '-', s: _}
   - {t: '3', s: '#'}
